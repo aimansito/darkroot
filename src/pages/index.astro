@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro'
+import ProjectCard from '../components/astro/ProjectCard.astro'
+import { SITE, allProjects, CATEGORIES, categoryPath, LEVELS } from '../lib/site.js'
+
+const projects = allProjects()
+const byLevel = {
+  beginner: projects.filter((p) => p.level === 'beginner').length,
+  intermediate: projects.filter((p) => p.level === 'intermediate').length,
+  advanced: projects.filter((p) => p.level === 'advanced').length,
+}
+const catCounts = Object.fromEntries(
+  CATEGORIES.map((c) => [c.id, projects.filter((p) => p.cat === c.id).length]),
+)
+const latest = [...projects].slice(-4).reverse()
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  description: SITE.description,
+  url: Astro.site?.href,
+}
+---
+
+<Base title={null} jsonLd={jsonLd} wide>
+  <section class="text-center py-8">
+    <p class="text-[10px] tracking-[0.3em] uppercase text-dr-g3">
+      Base de conocimiento · ciberseguridad práctica
+    </p>
+    <h1 class="mt-4 text-2xl sm:text-4xl font-bold text-dr-t1 tracking-tight text-balance">
+      Aprende seguridad <span class="text-dr-green glow-green">montando cosas</span> reales
+    </h1>
+    <p class="mt-4 mx-auto max-w-xl text-[13px] text-dr-t2 leading-relaxed">
+      {projects.length} proyectos documentados con instalación paso a paso, comandos que
+      funcionan, verificación y casos de uso. La referencia que consultas antes y durante
+      el montaje de un honeypot, un sandbox o una auditoría.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-2 justify-center">
+      <a
+        href="/proyectos"
+        class="px-4 py-2 text-[10px] tracking-widest uppercase bg-dr-g5 border border-dr-g4 text-dr-green rounded-sm hover:bg-dr-g4/40 transition-all"
+      >
+        Ver los {projects.length} proyectos
+      </a>
+      <a
+        href="/app"
+        class="px-4 py-2 text-[10px] tracking-widest uppercase border border-dr-bd3 text-dr-t2 rounded-sm hover:text-dr-t1 transition-all"
+      >
+        Abrir el tablero interactivo ▸
+      </a>
+    </div>
+    <div class="mt-6 flex gap-4 justify-center text-[10px] tracking-widest uppercase text-dr-t3">
+      <span><b class="text-dr-green">{byLevel.beginner}</b> {LEVELS.beginner}</span>
+      <span><b class="text-dr-amber">{byLevel.intermediate}</b> {LEVELS.intermediate}</span>
+      <span><b class="text-dr-red">{byLevel.advanced}</b> {LEVELS.advanced}</span>
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="text-[10px] tracking-[0.25em] uppercase text-dr-g3 border-b border-dr-bd2 pb-2">
+      Categorías
+    </h2>
+    <div class="mt-4 grid gap-2 sm:grid-cols-2">
+      {
+        CATEGORIES.map((c) => (
+          <a
+            href={categoryPath(c.id)}
+            class="card-hover flex items-center justify-between border border-dr-bd2 rounded-sm px-4 py-3 bg-dr-bg2"
+          >
+            <span class="text-[12px] text-dr-t1">{c.label}</span>
+            <span class="text-[10px] text-dr-t4">{catCounts[c.id]} proyectos</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="text-[10px] tracking-[0.25em] uppercase text-dr-g3 border-b border-dr-bd2 pb-2">
+      Añadidos recientemente
+    </h2>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      {latest.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+</Base>

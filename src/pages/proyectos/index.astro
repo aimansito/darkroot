@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro'
+import ProjectCard from '../../components/astro/ProjectCard.astro'
+import { allProjects, CATEGORIES, categoryPath } from '../../lib/site.js'
+
+const projects = allProjects()
+const groups = CATEGORIES.map((c) => ({
+  cat: c,
+  items: projects.filter((p) => p.cat === c.id),
+})).filter((g) => g.items.length > 0)
+
+const description = `Catálogo completo de ${projects.length} proyectos de ciberseguridad práctica, organizados por categoría.`
+---
+
+<Base title="Todos los proyectos" description={description} wide>
+  <header>
+    <h1 class="text-xl font-bold text-dr-t1">Proyectos</h1>
+    <p class="mt-2 text-[12px] text-dr-t3">
+      {projects.length} proyectos con instalación, verificación y casos de uso. Filtra y
+      sigue tu progreso en el <a href="/app" class="text-dr-green hover:underline">tablero interactivo</a>.
+    </p>
+  </header>
+
+  {
+    groups.map((g) => (
+      <section class="mt-10">
+        <div class="flex items-center justify-between border-b border-dr-bd2 pb-2">
+          <h2 class="text-[10px] tracking-[0.25em] uppercase text-dr-g3">{g.cat.label}</h2>
+          <a
+            href={categoryPath(g.cat.id)}
+            class="text-[9px] tracking-widest uppercase text-dr-t4 hover:text-dr-green"
+          >
+            ver categoría ▸
+          </a>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          {g.items.map((p) => (
+            <ProjectCard project={p} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</Base>

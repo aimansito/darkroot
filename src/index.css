@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  html, body {
+    background: #080808;
+    color: #e8e8e8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  /* La vista de aplicación (Kanban) bloquea el scroll; las páginas de
+     contenido lo necesitan, así que esto se activa solo en /app. */
+  body[data-app] , body[data-app] #root { height: 100%; overflow: hidden; }
+
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #202020; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2c2c2c; }
+
+  ::selection { background: #003d0e; color: #00e536; }
+}
+
+@layer components {
+  .scanline {
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,229,54,0.015) 2px,
+      rgba(0,229,54,0.015) 4px
+    );
+    pointer-events: none;
+  }
+
+  .glow-green {
+    text-shadow: 0 0 12px rgba(0, 229, 54, 0.4);
+  }
+
+  .card-hover {
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .card-hover:hover {
+    border-color: #2c2c2c;
+    background: #161616;
+  }
+
+  .rm-panel-enter {
+    animation: slideIn 0.22s ease;
+  }
+
+  .term-cursor::after {
+    content: '█';
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+}

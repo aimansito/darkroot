@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+
+# Herramientas personales de Claude (no son parte de la web)
+.claude/

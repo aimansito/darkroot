@@ -1,0 +1,37 @@
+---
+const { code, label = '' } = Astro.props
+---
+
+<div class="copyblock relative group my-3">
+  {
+    label && (
+      <span class="block text-[8px] tracking-widest uppercase text-dr-t4 mb-1">{label}</span>
+    )
+  }
+  <pre
+    class="bg-[#040404] border border-dr-bd2 rounded-sm p-3 text-[10px] text-dr-g2 leading-[1.9] overflow-x-auto whitespace-pre"><code>{code}</code></pre>
+  <button
+    type="button"
+    class="copy-btn absolute top-2 right-2 px-2 py-1 text-[8px] tracking-widest uppercase border border-dr-bd2 rounded-sm bg-dr-bg2 text-dr-t4 opacity-0 group-hover:opacity-100 hover:text-dr-green hover:border-dr-g4 transition-all"
+    data-code={code}
+  >
+    copiar
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.code || '')
+        const prev = btn.textContent
+        btn.textContent = 'copiado'
+        btn.classList.add('text-dr-green')
+        setTimeout(() => {
+          btn.textContent = prev
+          btn.classList.remove('text-dr-green')
+        }, 1400)
+      } catch {}
+    })
+  })
+</script>

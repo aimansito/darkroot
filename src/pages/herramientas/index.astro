@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro'
+import { toolIndex, toolPath } from '../../lib/site.js'
+
+const tools = toolIndex()
+---
+
+<Base
+  title="Herramientas"
+  description={`${tools.length} herramientas de ciberseguridad usadas en los proyectos de DARKROOT, cada una con las guías donde aparece.`}
+  wide
+>
+  <h1 class="text-xl font-bold text-dr-t1">Herramientas</h1>
+  <p class="mt-2 text-[12px] text-dr-t3">
+    {tools.length} herramientas cubiertas. Cada una enlaza a los proyectos donde se usa.
+  </p>
+
+  <div class="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      tools.map((t) => (
+        <a
+          href={toolPath(t.slug)}
+          class="card-hover flex items-center justify-between border border-dr-bd2 rounded-sm px-3 py-2 bg-dr-bg2"
+        >
+          <span class="text-[11px] text-dr-t1 truncate">{t.name}</span>
+          <span class="text-[9px] text-dr-t4 shrink-0 ml-2">{t.projects.length}</span>
+        </a>
+      ))
+    }
+  </div>
+</Base>

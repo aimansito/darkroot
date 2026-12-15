@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro'
+import { allProjects, CATEGORIES, categoryPath, CATEGORY_INTRO } from '../../lib/site.js'
+
+const projects = allProjects()
+const rows = CATEGORIES.map((c) => ({
+  ...c,
+  count: projects.filter((p) => p.cat === c.id).length,
+  intro: CATEGORY_INTRO[c.id],
+}))
+---
+
+<Base
+  title="Categorías"
+  description="Las 10 áreas de la ciberseguridad práctica cubiertas en DARKROOT: redes, malware, cripto, web, forense, WiFi, IoT, cloud, reverse engineering e ingeniería social."
+>
+  <h1 class="text-xl font-bold text-dr-t1">Categorías</h1>
+  <p class="mt-2 text-[12px] text-dr-t3">Diez áreas, cada una con proyectos de principiante a avanzado.</p>
+
+  <div class="mt-8 flex flex-col gap-3">
+    {
+      rows.map((c) => (
+        <a
+          href={categoryPath(c.id)}
+          class="card-hover block border border-dr-bd2 rounded-sm p-4 bg-dr-bg2"
+        >
+          <div class="flex items-baseline justify-between">
+            <h2 class="text-[13px] text-dr-t1">{c.label}</h2>
+            <span class="text-[10px] text-dr-t4">{c.count} proyectos</span>
+          </div>
+          <p class="mt-1.5 text-[11px] text-dr-t3 leading-relaxed">{c.intro}</p>
+        </a>
+      ))
+    }
+  </div>
+</Base>

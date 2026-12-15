@@ -1,0 +1,216 @@
+---
+import Base from '../../layouts/Base.astro'
+import CopyBlock from '../../components/astro/CopyBlock.astro'
+import ProjectCard from '../../components/astro/ProjectCard.astro'
+import { Terminal } from '../../components/ui/Terminal.jsx'
+import {
+  allProjects,
+  projectSlug,
+  projectPath,
+  categoryLabel,
+  categoryPath,
+  toolPath,
+  slugify,
+  LEVELS,
+  SITE,
+} from '../../lib/site.js'
+
+export function getStaticPaths() {
+  return allProjects().map((project) => ({
+    params: { slug: projectSlug(project) },
+    props: { project },
+  }))
+}
+
+const { project: p } = Astro.props
+const related = allProjects()
+  .filter((x) => x.cat === p.cat && x.id !== p.id)
+  .slice(0, 3)
+
+const levelColor = {
+  beginner: 'text-dr-green border-dr-g4',
+  intermediate: 'text-dr-amber border-dr-amber/40',
+  advanced: 'text-dr-red border-dr-red/40',
+}[p.level]
+
+const termCls = { dim: 'text-dr-t3', ok: 'text-dr-green', warn: 'text-dr-amber', err: 'text-dr-red' }
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: p.title,
+  description: p.desc,
+  url: new URL(projectPath(p), Astro.site).href,
+  ...(p.tools?.length
+    ? { tool: p.tools.map((t) => ({ '@type': 'HowToTool', name: t })) }
+    : {}),
+  step: (p.steps || []).map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.title,
+    text: s.desc,
+  })),
+}
+
+const sectionH = 'text-[10px] tracking-[0.25em] uppercase text-dr-g3 border-b border-dr-bd2 pb-2 mt-10'
+---
+
+<Base title={p.title} description={p.desc} ogType="article" jsonLd={jsonLd}>
+  <nav class="text-[10px] tracking-widest uppercase text-dr-t4 flex gap-1.5">
+    <a href="/proyectos" class="hover:text-dr-green">Proyectos</a>
+    <span>/</span>
+    <a href={categoryPath(p.cat)} class="hover:text-dr-green">{categoryLabel(p.cat)}</a>
+  </nav>
+
+  <header class="mt-4">
+    <div class="flex flex-wrap items-center gap-2 text-[9px] tracking-widest uppercase">
+      <span class="text-dr-t4">#{String(p.id).padStart(2, '0')}</span>
+      <span class={`px-1.5 py-0.5 rounded-sm border ${levelColor}`}>{LEVELS[p.level]}</span>
+      <span class="text-dr-g3">{p.xp} XP</span>
+    </div>
+    <h1 class="mt-3 text-xl sm:text-2xl font-bold text-dr-t1 text-balance">{p.title}</h1>
+    <p class="mt-3 text-[13px] text-dr-t2 leading-relaxed">{p.desc}</p>
+  </header>
+
+  {
+    p.problem && (
+      <section>
+        <h2 class={sectionH}>El problema que resuelve</h2>
+        <p class="mt-3 text-[12px] text-dr-t2 leading-relaxed">{p.problem}</p>
+      </section>
+    )
+  }
+
+  {
+    p.tools?.length > 0 && (
+      <section>
+        <h2 class={sectionH}>Herramientas</h2>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          {p.tools.map((t) => (
+            <a
+              href={toolPath(slugify(t))}
+              class="text-[10px] px-2 py-1 rounded-sm bg-dr-bg4 text-dr-t2 hover:text-dr-green transition-all"
+            >
+              {t}
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    p.install && (
+      <section>
+        <h2 class={sectionH}>Instalación rápida</h2>
+        <CopyBlock code={p.install} />
+      </section>
+    )
+  }
+
+  {
+    p.steps?.length > 0 && (
+      <section>
+        <h2 class={sectionH}>Paso a paso</h2>
+        <ol class="mt-4 flex flex-col gap-6">
+          {p.steps.map((s, i) => (
+            <li>
+              <h3 class="text-[12px] text-dr-t1">
+                <span class="text-dr-g3">{String(i + 1).padStart(2, '0')}</span> {s.title}
+              </h3>
+              {s.desc && <p class="mt-1 text-[11px] text-dr-t3 leading-relaxed">{s.desc}</p>}
+              {s.code && <CopyBlock code={s.code} />}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    p.checks?.length > 0 && (
+      <section>
+        <h2 class={sectionH}>Verificación</h2>
+        <ul class="mt-3 flex flex-col gap-1.5">
+          {p.checks.map((c) => (
+            <li class="text-[11px] text-dr-t2 leading-relaxed flex gap-2">
+              <span class="text-dr-g3 select-none">▹</span>
+              <span class="font-mono">{c}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    p.term?.length > 0 && (
+      <section>
+        <h2 class={sectionH}>Simulación de terminal</h2>
+        <div class="mt-3">
+          <Terminal client:visible lines={p.term} label={`${slugify(p.title)}.sh`} />
+        </div>
+        <noscript>
+          <pre class="mt-3 bg-[#040404] border border-dr-bd2 rounded-sm p-3 text-[10px] leading-[1.9] overflow-x-auto">
+            {p.term.map((l) => l.text).join('\n')}
+          </pre>
+        </noscript>
+      </section>
+    )
+  }
+
+  {
+    p.usecases?.length > 0 && (
+      <section>
+        <h2 class={sectionH}>Casos de uso</h2>
+        <ul class="mt-3 flex flex-col gap-1.5">
+          {p.usecases.map((u) => (
+            <li class="text-[11px] text-dr-t2 flex gap-2">
+              <span class="text-dr-g3 select-none">·</span>
+              {u}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    p.resources?.length > 0 && (
+      <section>
+        <h2 class={sectionH}>Recursos</h2>
+        <ul class="mt-3 flex flex-col gap-1.5">
+          {p.resources.map((r) => (
+            <li class="text-[11px]">
+              <a
+                href={r.url}
+                target="_blank"
+                rel="noopener nofollow"
+                class="text-dr-blue hover:underline"
+              >
+                {r.name} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section>
+        <h2 class={sectionH}>Más de {categoryLabel(p.cat)}</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          {related.map((r) => (
+            <ProjectCard project={r} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <p class="mt-12 text-[9px] tracking-widest uppercase text-dr-t4">
+    Contenido educativo · {SITE.name} · uso en entornos propios o autorizados
+  </p>
+</Base>

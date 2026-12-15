@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro'
+import ProjectCard from '../../components/astro/ProjectCard.astro'
+import { allProjects, CATEGORIES, CATEGORY_INTRO, LEVELS } from '../../lib/site.js'
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({
+    params: { cat: c.id },
+    props: { cat: c },
+  }))
+}
+
+const { cat } = Astro.props
+const items = allProjects().filter((p) => p.cat === cat.id)
+const order = { beginner: 0, intermediate: 1, advanced: 2 }
+items.sort((a, b) => order[a.level] - order[b.level] || a.id - b.id)
+
+const intro = CATEGORY_INTRO[cat.id]
+---
+
+<Base title={cat.label} description={`${intro} ${items.length} proyectos.`} wide>
+  <nav class="text-[10px] tracking-widest uppercase text-dr-t4 flex gap-1.5">
+    <a href="/categorias" class="hover:text-dr-green">Categorías</a>
+    <span>/</span>
+    <span class="text-dr-t2">{cat.label}</span>
+  </nav>
+
+  <header class="mt-4">
+    <h1 class="text-xl font-bold text-dr-t1">{cat.label}</h1>
+    <p class="mt-2 text-[12px] text-dr-t2 leading-relaxed max-w-2xl">{intro}</p>
+    <p class="mt-2 text-[10px] tracking-widest uppercase text-dr-t4">
+      {items.length} proyectos ·
+      {Object.entries(LEVELS).map(([k, label]) => {
+        const n = items.filter((p) => p.level === k).length
+        return n ? ` ${n} ${label.toLowerCase()} ` : ''
+      })}
+    </p>
+  </header>
+
+  <div class="mt-8 grid gap-3 sm:grid-cols-2">
+    {items.map((p) => <ProjectCard project={p} />)}
+  </div>
+</Base>

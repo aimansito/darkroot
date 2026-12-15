@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro'
+import ProjectCard from '../../components/astro/ProjectCard.astro'
+import { toolIndex } from '../../lib/site.js'
+
+export function getStaticPaths() {
+  return toolIndex().map((t) => ({
+    params: { tool: t.slug },
+    props: { tool: t },
+  }))
+}
+
+const { tool } = Astro.props
+const items = [...tool.projects].sort((a, b) => a.id - b.id)
+---
+
+<Base
+  title={tool.name}
+  description={`Proyectos de DARKROOT que usan ${tool.name}: ${items.map((p) => p.title).join(', ')}.`}
+  wide
+>
+  <nav class="text-[10px] tracking-widest uppercase text-dr-t4 flex gap-1.5">
+    <a href="/herramientas" class="hover:text-dr-green">Herramientas</a>
+    <span>/</span>
+    <span class="text-dr-t2">{tool.name}</span>
+  </nav>
+
+  <header class="mt-4">
+    <h1 class="text-xl font-bold text-dr-t1">{tool.name}</h1>
+    <p class="mt-2 text-[12px] text-dr-t3">
+      {items.length} {items.length === 1 ? 'proyecto usa' : 'proyectos usan'} esta herramienta.
+    </p>
+  </header>
+
+  <div class="mt-8 grid gap-3 sm:grid-cols-2">
+    {items.map((p) => <ProjectCard project={p} />)}
+  </div>
+</Base>

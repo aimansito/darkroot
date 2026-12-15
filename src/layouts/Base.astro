@@ -1,0 +1,112 @@
+---
+import '../index.css'
+import { SITE } from '../lib/site.js'
+
+const {
+  title,
+  description = SITE.description,
+  ogType = 'website',
+  jsonLd = null,
+  wide = false,
+} = Astro.props
+
+const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title
+const canonical = new URL(Astro.url.pathname, Astro.site).href
+const nav = [
+  { href: '/proyectos', label: 'Proyectos' },
+  { href: '/categorias', label: 'Categorías' },
+  { href: '/herramientas', label: 'Herramientas' },
+]
+const path = Astro.url.pathname
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+
+  <body class="min-h-screen bg-dr-bg text-dr-t1 font-mono flex flex-col">
+    <div class="scanline fixed inset-0 z-50 opacity-30"></div>
+
+    <header class="border-b border-dr-bd bg-dr-bg1/80 backdrop-blur sticky top-0 z-40">
+      <div class="mx-auto max-w-5xl px-4 h-12 flex items-center justify-between">
+        <a href="/" class="text-dr-green font-bold tracking-[0.2em] text-sm glow-green">
+          DARKROOT<span class="text-dr-g3">_</span>
+        </a>
+        <nav class="flex items-center gap-1 text-[10px] tracking-widest uppercase">
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                class:list={[
+                  'px-2.5 py-1 rounded-sm transition-all',
+                  path.startsWith(item.href)
+                    ? 'text-dr-green bg-dr-g5'
+                    : 'text-dr-t3 hover:text-dr-t1',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a
+            href="/app"
+            class="ml-2 px-2.5 py-1 rounded-sm border border-dr-g4 text-dr-green hover:bg-dr-g5 transition-all"
+          >
+            App ▸
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class:list={['mx-auto w-full px-4 py-10 flex-1', wide ? 'max-w-5xl' : 'max-w-3xl']}>
+      <slot />
+    </main>
+
+    <footer class="border-t border-dr-bd bg-dr-bg1 mt-16">
+      <div
+        class="mx-auto max-w-5xl px-4 py-8 text-[10px] text-dr-t3 leading-relaxed flex flex-col gap-3 sm:flex-row sm:justify-between"
+      >
+        <div>
+          <p class="text-dr-t2 tracking-widest uppercase">{SITE.name}</p>
+          <p class="mt-1 max-w-sm">
+            Contenido educativo. Todas las técnicas se documentan para uso en sistemas propios
+            o con autorización explícita por escrito.
+          </p>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="/proyectos" class="hover:text-dr-green">Todos los proyectos</a>
+          <a href="/categorias" class="hover:text-dr-green">Categorías</a>
+          <a href="/herramientas" class="hover:text-dr-green">Herramientas</a>
+          <a href="/rss.xml" class="hover:text-dr-green">RSS</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
